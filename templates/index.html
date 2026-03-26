@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Equilibrium Finance</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════════
+     MAIN APP SHELL
+════════════════════════════════════════════════ -->
+<div id="screen-app" class="screen active">
+
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="topbar-avatar">
+        <img src="https://api.dicebear.com/7.x/initials/svg?seed=EQ&backgroundColor=003637&textColor=ffffff" alt="User">
+      </div>
+      <span class="topbar-title">Our Home</span>
+    </div>
+    <button class="topbar-logout" onclick="App.logout()" title="Sign out">
+      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+    </button>
+  </header>
+
+  <!-- Screen Panels -->
+  <main class="panels">
+
+    <!-- DASHBOARD -->
+    <div id="panel-dashboard" class="panel active">
+      <div class="panel-scroll">
+        <section class="section-hero">
+          <p class="label-sm">This Month's Spending</p>
+          <div class="hero-amount">
+            <span id="dash-total" class="amount-big">€0.00</span>
+            <span class="amount-badge down">↘ 4.2%</span>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <h2>Spending Distribution</h2>
+            <span class="label-sm">By Category</span>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="pie-chart"></canvas>
+            <div id="pie-center" class="pie-center"></div>
+          </div>
+          <div id="pie-legend" class="pie-legend"></div>
+        </section>
+
+        <section>
+          <h2 class="section-title">Budget vs. Actual</h2>
+          <div id="budget-bars" class="budget-bars"></div>
+        </section>
+
+        <section>
+          <div class="section-header">
+            <h2 class="section-title">Recent Transactions</h2>
+            <button class="link-btn" onclick="App.nav('transactions')">View All</button>
+          </div>
+          <div id="dash-recent" class="tx-list"></div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ADD EXPENSE -->
+    <div id="panel-add" class="panel">
+      <div class="panel-scroll">
+        <section class="section-eyebrow">
+          <span class="eyebrow">New Entry</span>
+          <h2 class="panel-title">Add Expense</h2>
+        </section>
+
+        <form id="form-add" class="expense-form" onsubmit="App.addExpense(event)">
+          <div class="amount-input-group">
+            <label class="label-xs">Amount</label>
+            <div class="amount-row">
+              <span class="currency">€</span>
+              <input class="input-amount" type="number" step="0.01" placeholder="0.00" name="amount" required autocomplete="off">
+            </div>
+          </div>
+
+          <div class="form-card">
+            <div class="form-field">
+              <label class="label-xs">Description</label>
+              <input class="input-text" type="text" name="description" placeholder="What was this for?" required autocomplete="off">
+            </div>
+
+            <div class="form-field">
+              <label class="label-xs">Category</label>
+              <div class="category-grid" id="cat-add">
+                <button type="button" class="cat-btn active" data-cat="Food">🍽 Food</button>
+                <button type="button" class="cat-btn" data-cat="Housing">🏠 Housing</button>
+                <button type="button" class="cat-btn" data-cat="Fun">🎭 Fun</button>
+                <button type="button" class="cat-btn" data-cat="Groceries">🛒 Groceries</button>
+                <button type="button" class="cat-btn" data-cat="Utilities">⚡ Utilities</button>
+                <button type="button" class="cat-btn" data-cat="Transport">🚗 Transport</button>
+              </div>
+              <input type="hidden" name="category" value="Food">
+            </div>
+
+            <div class="form-field">
+              <label class="label-xs">Date</label>
+              <input class="input-text" type="date" name="date" required>
+            </div>
+
+            <div class="toggle-row">
+              <div>
+                <p class="toggle-label">Recurring Expense</p>
+                <p class="toggle-sub">Repeat this transaction</p>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" name="recurring">
+                <span class="toggle-track"></span>
+              </label>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-primary">Save Expense</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- BUDGET -->
+    <div id="panel-budget" class="panel">
+      <div class="panel-scroll">
+        <div class="income-card">
+          <div>
+            <p class="label-xs">Monthly Income</p>
+            <div id="income-display" class="income-amount">€<span id="income-val">5,000</span></div>
+          </div>
+          <button class="link-btn" onclick="App.toggleEditIncome()" id="income-edit-btn">Edit Income</button>
+        </div>
+        <div id="income-edit-form" class="income-edit-form hidden">
+          <input class="input-text" type="number" id="income-input" placeholder="5000">
+          <button class="btn-primary btn-sm" onclick="App.saveIncome()">Save</button>
+        </div>
+
+        <section>
+          <div class="section-header">
+            <div>
+              <p class="label-sm">Monthly Allowance</p>
+              <h2 id="allowance-val" class="amount-big">€4,250.00</h2>
+            </div>
+            <button class="btn-primary btn-sm" onclick="App.nav('add-group')">+ New Group</button>
+          </div>
+        </section>
+
+        <section>
+          <h3 class="section-title">Expense Groups</h3>
+          <div id="groups-list" class="groups-list"></div>
+        </section>
+
+        <section class="export-card">
+          <div class="export-card-inner">
+            <div>
+              <p class="export-title">Export Report</p>
+              <p class="export-sub">Download your spending history as CSV.</p>
+            </div>
+            <div class="export-timeframes">
+              <button class="pill active" onclick="App.exportCSV()">Current Month</button>
+              <button class="pill" onclick="App.exportCSV()">Last 3 Months</button>
+              <button class="pill" onclick="App.exportCSV()">All Time</button>
+            </div>
+            <button class="btn-export" onclick="App.exportCSV()">Export to CSV</button>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- PLANNER -->
+    <div id="panel-planner" class="panel">
+      <div class="panel-scroll">
+        <div class="section-header">
+          <div>
+            <span class="eyebrow">Future Goals</span>
+            <h2 class="panel-title">Purchase Planner</h2>
+          </div>
+          <button class="btn-fab" onclick="App.openPlannerModal()">+</button>
+        </div>
+        <div id="planner-list" class="planner-list"></div>
+        <div id="planner-empty" class="empty-state hidden">
+          <div class="empty-icon">🛍</div>
+          <p class="empty-title">Your planner is empty</p>
+          <p class="empty-sub">Start adding items you want to buy in the future.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ALL TRANSACTIONS -->
+    <div id="panel-transactions" class="panel">
+      <div class="panel-scroll">
+        <div class="back-header">
+          <button class="back-btn" onclick="App.nav('dashboard')">
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <h2 class="panel-title">All Transactions</h2>
+        </div>
+
+        <div class="filter-pills" id="tx-filters">
+          <button class="pill active" data-filter="all">All</button>
+          <button class="pill" data-filter="week">Last Week</button>
+          <button class="pill" data-filter="month">Last Month</button>
+        </div>
+
+        <div id="all-tx-list" class="tx-list"></div>
+      </div>
+    </div>
+
+    <!-- EDIT EXPENSE -->
+    <div id="panel-edit" class="panel">
+      <div class="panel-scroll">
+        <div class="back-header">
+          <button class="back-btn" onclick="App.nav('transactions')">
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <div>
+            <span class="eyebrow">Modify Entry</span>
+            <h2 class="panel-title">Edit Expense</h2>
+          </div>
+          <button class="btn-delete" id="edit-delete-btn">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+          </button>
+        </div>
+
+        <form id="form-edit" class="expense-form" onsubmit="App.updateExpense(event)">
+          <input type="hidden" name="tx_id" id="edit-tx-id">
+          <div class="amount-input-group">
+            <label class="label-xs">Amount</label>
+            <div class="amount-row">
+              <span class="currency">€</span>
+              <input class="input-amount" type="number" step="0.01" name="amount" id="edit-amount" required>
+            </div>
+          </div>
+
+          <div class="form-card">
+            <div class="form-field">
+              <label class="label-xs">Description</label>
+              <input class="input-text" type="text" name="description" id="edit-desc" required>
+            </div>
+
+            <div class="form-field">
+              <label class="label-xs">Category</label>
+              <div class="category-grid" id="cat-edit">
+                <button type="button" class="cat-btn active" data-cat="Food">🍽 Food</button>
+                <button type="button" class="cat-btn" data-cat="Housing">🏠 Housing</button>
+                <button type="button" class="cat-btn" data-cat="Fun">🎭 Fun</button>
+                <button type="button" class="cat-btn" data-cat="Groceries">🛒 Groceries</button>
+                <button type="button" class="cat-btn" data-cat="Utilities">⚡ Utilities</button>
+                <button type="button" class="cat-btn" data-cat="Transport">🚗 Transport</button>
+              </div>
+              <input type="hidden" name="category" id="edit-category" value="Food">
+            </div>
+
+            <div class="form-field">
+              <label class="label-xs">Date</label>
+              <input class="input-text" type="date" name="date" id="edit-date" required>
+            </div>
+          </div>
+
+          <div class="edit-actions">
+            <button type="button" class="btn-secondary" onclick="App.nav('transactions')">Cancel</button>
+            <button type="submit" class="btn-primary">Update Expense</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ADD GROUP -->
+    <div id="panel-add-group" class="panel">
+      <div class="panel-scroll">
+        <div class="back-header">
+          <button class="back-btn" onclick="App.nav('budget')">
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <div>
+            <span class="eyebrow">Budget Setup</span>
+            <h2 class="panel-title">New Group</h2>
+          </div>
+        </div>
+
+        <form id="form-group" class="expense-form" onsubmit="App.addGroup(event)">
+          <div class="amount-input-group">
+            <label class="label-xs">Monthly Limit</label>
+            <div class="amount-row">
+              <span class="currency">€</span>
+              <input class="input-amount" type="number" step="1" placeholder="0" name="limit" required>
+            </div>
+          </div>
+
+          <div class="form-card">
+            <div class="form-field">
+              <label class="label-xs">Group Name</label>
+              <input class="input-text" type="text" name="name" placeholder="e.g. Weekly Groceries" required>
+            </div>
+
+            <div class="form-field">
+              <label class="label-xs">Select Category</label>
+              <div class="category-grid" id="cat-group">
+                <button type="button" class="cat-btn active" data-cat="Groceries">🛒 Groceries</button>
+                <button type="button" class="cat-btn" data-cat="Utilities">⚡ Utilities</button>
+                <button type="button" class="cat-btn" data-cat="Entertainment">🎬 Entertainment</button>
+                <button type="button" class="cat-btn" data-cat="Food">🍽 Food</button>
+                <button type="button" class="cat-btn" data-cat="Housing">🏠 Housing</button>
+                <button type="button" class="cat-btn" data-cat="Health">💚 Health</button>
+                <button type="button" class="cat-btn" data-cat="Transport">🚗 Transport</button>
+                <button type="button" class="cat-btn" data-cat="Work">💼 Work</button>
+              </div>
+              <input type="hidden" name="category" value="Groceries">
+            </div>
+          </div>
+
+          <div class="edit-actions">
+            <button type="button" class="btn-secondary" onclick="App.nav('budget')">Cancel</button>
+            <button type="submit" class="btn-primary">Create Group</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- GROUP TRANSACTIONS -->
+    <div id="panel-group-tx" class="panel">
+      <div class="panel-scroll">
+        <div class="back-header">
+          <button class="back-btn" onclick="App.nav('budget')">
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <div>
+            <span class="eyebrow">Group Expenses</span>
+            <h2 id="group-tx-title" class="panel-title">Groceries</h2>
+          </div>
+        </div>
+        <div class="group-summary-card">
+          <div>
+            <p class="label-xs">Total Spent</p>
+            <p id="group-tx-spent" class="group-summary-amount">€0.00</p>
+          </div>
+          <div class="text-right">
+            <p class="label-xs">Budget Limit</p>
+            <p id="group-tx-limit" class="group-summary-limit">€0.00</p>
+          </div>
+        </div>
+        <h3 class="section-title">Transactions</h3>
+        <div id="group-tx-list" class="tx-list"></div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Bottom Nav -->
+  <nav class="bottom-nav">
+    <div class="nav-pill">
+      <button class="nav-btn active" data-tab="dashboard" onclick="App.nav('dashboard')">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      </button>
+      <button class="nav-btn" data-tab="add" onclick="App.nav('add')">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+      </button>
+      <button class="nav-btn" data-tab="budget" onclick="App.nav('budget')">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M20 12V22H4V12"/><path d="M22 7H2v5h20V7z"/><path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+      </button>
+      <button class="nav-btn" data-tab="planner" onclick="App.nav('planner')">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+      </button>
+    </div>
+  </nav>
+</div>
+
+<!-- ════════════════════════════════════════════════
+     PLANNER MODAL
+════════════════════════════════════════════════ -->
+<div id="planner-modal" class="modal-overlay hidden" onclick="App.closePlannerModal(event)">
+  <div class="modal-box">
+    <h3 class="modal-title">Add to Planner</h3>
+    <form id="form-planner" onsubmit="App.addPlannerItem(event)">
+      <div class="form-field">
+        <label class="label-xs">Item Name</label>
+        <input class="input-text" type="text" name="name" placeholder="e.g. New Laptop" required>
+      </div>
+      <div class="form-row-2">
+        <div class="form-field">
+          <label class="label-xs">Price (€)</label>
+          <input class="input-text" type="number" name="price" placeholder="0.00" step="0.01" required>
+        </div>
+        <div class="form-field">
+          <label class="label-xs">Category</label>
+          <input class="input-text" type="text" name="category" placeholder="e.g. Tech">
+        </div>
+      </div>
+      <div class="form-field">
+        <label class="label-xs">Priority</label>
+        <div class="priority-group" id="priority-group">
+          <button type="button" class="priority-btn" data-p="Low">Low</button>
+          <button type="button" class="priority-btn active" data-p="Medium">Medium</button>
+          <button type="button" class="priority-btn" data-p="High">High</button>
+        </div>
+        <input type="hidden" name="priority" value="Medium">
+      </div>
+      <div class="form-field">
+        <label class="label-xs">Link (Optional)</label>
+        <input class="input-text" type="url" name="link" placeholder="https://...">
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" onclick="App.closePlannerModal()">Cancel</button>
+        <button type="submit" class="btn-primary">Add Item</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast" class="toast hidden"></div>
+
+<script src="/static/js/app.js?v=2"></script>
+</body>
+</html>

@@ -1,0 +1,110 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="header-box">
+  <h2>Total Spent</h2>
+  <h1>€{{ "%.2f"|format(total) }}</h1>
+</div>
+
+{% if transactions %}
+<div class="card" style="height: 250px; display: flex; justify-content: center; align-items: center;">
+  <canvas id="expenseChart"></canvas>
+</div>
+{% endif %}
+
+<div class="card">
+  <h3>Add Expense</h3>
+  <form action="{{ url_for('add_transaction') }}" method="POST">
+    <input type="text" name="title" placeholder="What did you buy?" required class="input-text">
+    <input type="number" name="amount" placeholder="Amount (e.g. 15.00)" step="0.01" required class="input-text">
+    <select name="category" required class="input-text" style="background-color: white;">
+      <option value="" disabled selected>Select Category</option>
+      {% for cat in categories %}
+      <option value="{{ cat }}">{{ cat }}</option>
+      {% endfor %}
+    </select>
+    <input type="date" name="date" id="tx-date" required class="input-text">
+    <button type="submit" class="btn-primary">Add Transaction</button>
+  </form>
+</div>
+
+<div class="card" style="background: #e8efef;">
+  <h3 style="margin-bottom: 10px;">Filter Transactions</h3>
+  <form action="{{ url_for('dashboard') }}" method="GET" style="display: flex; gap: 10px; flex-wrap: wrap;">
+    <select name="timeframe" class="input-text" style="flex: 1; margin-bottom: 0; background-color: white;">
+      <option value="all" {% if current_timeframe == 'all' %}selected{% endif %}>All Time</option>
+      <option value="week" {% if current_timeframe == 'week' %}selected{% endif %}>Past 7 Days</option>
+      <option value="month" {% if current_timeframe == 'month' %}selected{% endif %}>This Month</option>
+      <option value="custom" {% if current_timeframe == 'custom' %}selected{% endif %}>Custom Range...</option>
+    </select>
+    
+    <select name="category" class="input-text" style="flex: 1; margin-bottom: 0; background-color: white;">
+      <option value="all">All Categories</option>
+      {% for cat in categories %}
+      <option value="{{ cat }}" {% if current_category == cat %}selected{% endif %}>{{ cat }}</option>
+      {% endfor %}
+    </select>
+
+    <select name="tx_type" class="input-text" style="flex: 1; margin-bottom: 0; background-color: white;">
+      <option value="default" {% if current_tx_type == 'default' %}selected{% endif %}>Hide Savings</option>
+      <option value="all" {% if current_tx_type == 'all' %}selected{% endif %}>All Records</option>
+      <option value="expense" {% if current_tx_type == 'expense' %}selected{% endif %}>Expenses Only</option>
+      <option value="loan" {% if current_tx_type == 'loan' %}selected{% endif %}>Loans Only</option>
+      <option value="saving" {% if current_tx_type == 'saving' %}selected{% endif %}>Savings Only</option>
+    </select>
+    
+    <div style="width: 100%; display: flex; gap: 10px;">
+        <input type="date" name="start_date" class="input-text" style="margin-bottom: 0;">
+        <input type="date" name="end_date" class="input-text" style="margin-bottom: 0;">
+        <button type="submit" class="btn-primary" style="padding: 10px; width: auto;">Filter</button>
+    </div>
+  </form>
+</div>
+
+<div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 15px;">
+  <h3 style="margin-bottom: 0;">Transactions</h3>
+  <a href="{{ url_for('export_csv', timeframe=current_timeframe, category=current_category, tx_type=current_tx_type, start_date=request.args.get('start_date'), end_date=request.args.get('end_date')) }}" 
+     class="btn-primary" 
+     style="width: auto; padding: 6px 12px; font-size: 0.8rem; text-decoration: none; background: black; border-radius: 6px; display: inline-block;">
+    📥 Export CSV
+  </a>
+</div>
+
+<div class="list-container">
+  {% for tx in transactions %}
+  <div class="list-item">
+    <div class="item-info">
+      <strong>{{ tx.title }}</strong>
+      <span>{{ tx.date }} • {{ tx.category }}</span>
+    </div>
+    <div class="item-actions">
+      <span class="price">€{{ "%.2f"|format(tx.amount|float) }}</span>
+      <a href="{{ url_for('edit_transaction', tx_id=tx.id) }}" class="btn-edit">✎</a>
+      <form action="{{ url_for('delete_transaction', tx_id=tx.id) }}" method="POST" style="display:inline;">
+        <button type="submit" class="btn-delete">✕</button>
+      </form>
+    </div>
+  </div>
+  {% else %}
+  <p class="empty-state">No transactions match these filters.</p>
+  {% endfor %}
+</div>
+
+<script>
+  document.getElementById('tx-date').valueAsDate = new Date();
+  {% if transactions %}
+  const ctx = document.getElementById('expenseChart').getContext('2d');
+  new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: {{ chart_labels | safe }},
+      datasets: [{
+        data: {{ chart_data | safe }},
+        backgroundColor: ['#003637', '#006d36', '#1e4d4e', '#83fba5', '#F27D26', '#8E9299'],
+        borderWidth: 0
+      }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right' } } }
+  });
+  {% endif %}
+</script>
+{% endblock %}

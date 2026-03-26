@@ -1,0 +1,33 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="header-box">
+  <h2>Manage Categories</h2>
+  <p>Add custom tags for your expenses.</p>
+</div>
+
+<div class="card">
+  <h3>Add New Category</h3>
+  <form action="{{ url_for('add_category') }}" method="POST">
+    <input type="text" name="name" placeholder="e.g. Health & Fitness" required class="input-text" style="margin-bottom: 10px;">
+    <button type="submit" class="btn-primary">Add Category</button>
+  </form>
+</div>
+
+<h3>Your Categories</h3>
+<div class="list-container">
+  {% for cat in categories %}
+  <div class="list-item">
+    <div class="item-info">
+      <strong>{{ cat }}</strong>
+    </div>
+    <div class="item-actions">
+      <form action="{{ url_for('delete_category', name=cat) }}" method="POST" style="display:inline;">
+        <button type="submit" class="btn-delete">✕</button>
+      </form>
+    </div>
+  </div>
+  {% else %}
+  <p class="empty-state">No categories found. Add one above!</p>
+  {% endfor %}
+</div>
+{% endblock %}

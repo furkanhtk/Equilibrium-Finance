@@ -1,0 +1,46 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="header-box" style="display: flex; align-items: center; gap: 10px;">
+  <a href="{{ url_for('groups') }}" class="btn-edit" style="text-decoration: none;">←</a>
+  <div>
+    <h2>Group Details</h2>
+    <h1>{{ group.category }}</h1>
+  </div>
+</div>
+
+<div class="card">
+  <div style="display: flex; justify-content: space-between; font-size: 1rem; margin-bottom: 10px;">
+    <span>Spent this Month: <strong>€{{ "%.2f"|format(group.spent) }}</strong></span>
+    <span style="color: var(--on-surface-var);">Limit: €{{ "%.2f"|format(group.limit) }}</span>
+  </div>
+  
+  <div class="progress-bg" style="height: 12px; margin-bottom: 10px;">
+    <div class="progress-fill {% if group.pct >= 100 %}over-budget{% endif %}" style="width: {{ group.pct }}%;"></div>
+  </div>
+  
+  <p style="text-align: center; font-size: 0.9rem; font-weight: bold; color: {% if group.pct >= 100 %}var(--red){% else %}var(--primary){% endif %};">
+    €{{ "%.2f"|format(group.remaining) }} Remaining
+  </p>
+</div>
+
+<h3>Monthly Transactions</h3>
+<div class="list-container">
+  {% for tx in transactions %}
+  <div class="list-item">
+    <div class="item-info">
+      <strong>{{ tx.title }}</strong>
+      <span>{{ tx.date }}</span>
+    </div>
+    <div class="item-actions">
+      <span class="price">€{{ "%.2f"|format(tx.amount|float) }}</span>
+      <a href="{{ url_for('edit_transaction', tx_id=tx.id) }}" class="btn-edit">✎</a>
+      <form action="{{ url_for('delete_transaction', tx_id=tx.id) }}" method="POST" style="display:inline;">
+        <button type="submit" class="btn-delete">✕</button>
+      </form>
+    </div>
+  </div>
+  {% else %}
+  <p class="empty-state">No transactions in this category for the current month.</p>
+  {% endfor %}
+</div>
+{% endblock %}

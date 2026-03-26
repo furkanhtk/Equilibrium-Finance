@@ -1,0 +1,94 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="header-box">
+  <h2>Debt & Loans</h2>
+  <p>Track your debts and log payments automatically.</p>
+</div>
+
+<div class="card">
+  <h3>Add New Loan</h3>
+  <form action="{{ url_for('add_recurring') }}" method="POST">
+    <input type="text" name="title" placeholder="Loan Name (e.g. Car Loan, Mortgage)" required class="input-text">
+    
+    <div style="display: flex; gap: 10px; margin-bottom: 10px;">
+      <input type="number" name="total_debt" placeholder="Total Amount (€)" step="0.01" required class="input-text" style="margin-bottom: 0;">
+      <input type="number" name="duration" placeholder="How many payments?" required class="input-text" style="margin-bottom: 0;">
+    </div>
+    
+    <select name="frequency" required class="input-text" style="background-color: white; margin-bottom: 15px;">
+      <option value="Weekly">Weekly</option>
+      <option value="Monthly" selected>Monthly</option>
+      <option value="Yearly">Yearly</option>
+    </select>
+    
+    <p style="font-size: 0.8rem; color: var(--on-surface-var); margin-bottom: 15px;">
+      Payments will be calculated automatically and categorized under <strong>"Loans"</strong> in your budget groups and dashboard.
+    </p>
+    
+    <button type="submit" class="btn-primary">Add Loan</button>
+  </form>
+</div>
+
+<h3>Your Active Loans</h3>
+<div class="list-container">
+  {% for r in active_loans %}
+  <div class="card" style="padding: 15px; margin-bottom: 15px;">
+    
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
+      <div class="item-info">
+        <strong>{{ r.title }}</strong>
+        <span>{{ r.frequency }} payment of €{{ "%.2f"|format(r.amount|float) }}</span>
+      </div>
+      <div class="item-actions" style="display: flex; gap: 8px;">
+        <form action="{{ url_for('pay_recurring', r_id=r.id) }}" method="POST" style="display:inline;">
+          <button type="submit" class="btn-primary" style="padding: 8px 16px; font-size: 0.85rem; background: black; border-radius: 8px;">💸 Pay Now</button>
+        </form>
+        <form action="{{ url_for('delete_recurring', r_id=r.id) }}" method="POST" style="display:inline;">
+          <button type="submit" class="btn-delete" style="width: 32px; height: 32px;">✕</button>
+        </form>
+      </div>
+    </div>
+    
+    <div style="margin-top: 15px; padding-top: 10px; border-top: 1px solid var(--outline-var);">
+      <div style="display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--on-surface-var); margin-bottom: 5px;">
+        <span>Paid: €{{ "%.2f"|format(r.paid_amount) }}</span>
+        <span>Remaining: <strong style="color: var(--primary);">€{{ "%.2f"|format(r.remaining) }}</strong></span>
+      </div>
+      <div class="progress-bg">
+        <div class="progress-fill" style="width: {{ r.pct }}%;"></div>
+      </div>
+      <div style="text-align: right; font-size: 0.8rem; margin-top: 5px; color: var(--on-surface-var);">
+        Approx. <strong>{{ r.payments_left }} {{ r.frequency|lower }}</strong> payments left
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <p class="empty-state">No active loans.</p>
+  {% endfor %}
+</div>
+
+{% if finished_loans %}
+<details style="margin-top: 30px; background: white; padding: 15px; border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.03);">
+  <summary style="font-size: 1.1rem; font-weight: bold; cursor: pointer; color: var(--on-surface-var); outline: none;">
+    Finished Loans 🎉 ({{ finished_loans|length }})
+  </summary>
+  
+  <div class="list-container" style="margin-top: 15px;">
+    {% for r in finished_loans %}
+    <div class="list-item" style="border: 1px solid #e0e0e0; border-radius: 8px; margin-bottom: 10px;">
+      <div class="item-info">
+        <strong>{{ r.title }}</strong>
+        <span>Paid in full: €{{ "%.2f"|format(r.total_debt|float) }}</span>
+      </div>
+      <div class="item-actions">
+        <span style="color: var(--secondary); font-weight: bold; font-size: 0.8rem;">CLEARED</span>
+        <form action="{{ url_for('delete_recurring', r_id=r.id) }}" method="POST" style="display:inline;">
+          <button type="submit" class="btn-delete" style="width: 24px; height: 24px; font-size: 10px;">✕</button>
+        </form>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</details>
+{% endif %}
+{% endblock %}

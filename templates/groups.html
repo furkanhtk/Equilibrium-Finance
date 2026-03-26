@@ -1,0 +1,51 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="header-box">
+  <h2>Budget Groups</h2>
+  <p>Track spending limits for the <strong>Current Month</strong>.</p>
+</div>
+
+<div class="card">
+  <h3>Add Budget Limit</h3>
+  <form action="{{ url_for('add_group') }}" method="POST">
+    <select name="category" required class="input-text" style="background-color: white;">
+      <option value="" disabled selected>Select Category to Track</option>
+      {% for cat in categories %}
+      <option value="{{ cat }}">{{ cat }}</option>
+      {% endfor %}
+    </select>
+    <input type="number" name="limit" placeholder="Limit Amount (€)" step="0.01" required class="input-text">
+    <button type="submit" class="btn-primary">Add Limit</button>
+  </form>
+</div>
+
+<h3>Your Budgets</h3>
+<div class="list-container">
+  {% for g in groups %}
+  <a href="{{ url_for('group_detail', g_id=g.id) }}" style="text-decoration: none; color: inherit;">
+    <div class="card" style="padding: 15px; margin-bottom: 15px; transition: transform 0.2s;">
+      <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+        <strong>{{ g.category }}</strong>
+        <form action="{{ url_for('delete_group', g_id=g.id) }}" method="POST" style="display:inline;">
+          <button type="submit" class="btn-delete" style="width: 24px; height: 24px; font-size: 10px;">✕</button>
+        </form>
+      </div>
+      
+      <div style="display: flex; justify-content: space-between; font-size: 0.9rem; color: var(--on-surface-var); margin-bottom: 5px;">
+        <span>Spent: €{{ "%.2f"|format(g.spent) }}</span>
+        <span>Remaining: <strong>€{{ "%.2f"|format(g.remaining) }}</strong></span>
+      </div>
+      
+      <div class="progress-bg">
+        <div class="progress-fill {% if g.pct >= 100 %}over-budget{% endif %}" style="width: {{ g.pct }}%;"></div>
+      </div>
+      <div style="text-align: right; font-size: 0.8rem; margin-top: 5px; color: var(--on-surface-var);">
+        Monthly Limit: €{{ "%.2f"|format(g.limit) }}
+      </div>
+    </div>
+  </a>
+  {% else %}
+  <p class="empty-state">No budget limits set.</p>
+  {% endfor %}
+</div>
+{% endblock %}

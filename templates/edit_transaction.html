@@ -1,0 +1,30 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="header-box">
+  <h2>Edit Transaction</h2>
+  <p>Modify your expense details.</p>
+</div>
+
+<div class="card">
+  <form action="{{ url_for('edit_transaction', tx_id=tx.id) }}" method="POST">
+    <label class="label-xs">Title</label>
+    <input type="text" name="title" value="{{ tx.title }}" required class="input-text">
+    
+    <label class="label-xs">Amount (€)</label>
+    <input type="number" name="amount" value="{{ tx.amount }}" step="0.01" required class="input-text">
+    
+    <label class="label-xs">Category</label>
+    <select name="category" required class="input-text" style="background-color: white;">
+      {% for cat in categories %}
+      <option value="{{ cat }}" {% if cat == tx.category %}selected{% endif %}>{{ cat }}</option>
+      {% endfor %}
+    </select>
+    
+    <label class="label-xs">Date</label>
+    <input type="date" name="date" value="{{ tx.date }}" required class="input-text">
+    
+    <button type="submit" class="btn-primary" style="margin-bottom: 10px;">Save Changes</button>
+    <a href="{{ url_for('dashboard') }}" class="btn-primary" style="display:block; text-align:center; background: #e0e0e0; color: #333; text-decoration: none;">Cancel</a>
+  </form>
+</div>
+{% endblock %}

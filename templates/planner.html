@@ -1,0 +1,68 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="header-box">
+  <h2>Wishlist Planner</h2>
+  <p>Save money towards your future purchases.</p>
+</div>
+
+<div class="card">
+  <h3>Add New Goal</h3>
+  <form action="{{ url_for('add_planner') }}" method="POST">
+    <input type="text" name="title" placeholder="Item name" required class="input-text">
+    <input type="number" name="price" placeholder="Total Goal Price (€)" step="0.01" required class="input-text">
+    <select name="priority" class="input-text" required>
+      <option value="Low">Low Priority</option>
+      <option value="Medium" selected>Medium Priority</option>
+      <option value="High">High Priority</option>
+    </select>
+    <button type="submit" class="btn-primary">Create Goal</button>
+  </form>
+</div>
+
+<h3>Your Savings Goals</h3>
+<div class="list-container">
+  {% for item in planner %}
+  <div class="card" style="padding: 15px; margin-bottom: 15px;">
+    
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
+      <div class="item-info">
+        <strong>{{ item.title }}</strong>
+        <span>Priority: {{ item.priority }}</span>
+      </div>
+      <div class="item-actions" style="display: flex; gap: 8px;">
+        <form action="{{ url_for('delete_planner', p_id=item.id) }}" method="POST">
+          <button type="submit" class="btn-delete" style="width: 28px; height: 28px;">✕</button>
+        </form>
+      </div>
+    </div>
+    
+    <div style="margin-top: 15px; padding-top: 10px; border-top: 1px solid var(--outline-var);">
+      <div style="display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--on-surface-var); margin-bottom: 5px;">
+        <span>Saved: €{{ "%.2f"|format(item.saved_amount) }}</span>
+        <span>Goal: <strong style="color: var(--primary);">€{{ "%.2f"|format(item.price|float) }}</strong></span>
+      </div>
+      <div class="progress-bg">
+        <div class="progress-fill" style="width: {{ item.pct }}%; {% if item.pct >= 100 %}background-color: var(--secondary);{% endif %}"></div>
+      </div>
+      <div style="text-align: right; font-size: 0.8rem; margin-top: 5px; color: var(--on-surface-var);">
+        Remaining: €{{ "%.2f"|format(item.remaining) }}
+      </div>
+    </div>
+
+    {% if item.remaining > 0 %}
+    <form action="{{ url_for('add_planner_saving', p_id=item.id) }}" method="POST" style="display: flex; gap: 10px; margin-top: 15px;">
+      <input type="number" name="amount" placeholder="Amount to save (€)" step="0.01" required class="input-text" style="margin-bottom: 0; flex: 1;">
+      <button type="submit" class="btn-primary" style="width: auto; padding: 8px 16px; font-size: 0.85rem; background: var(--secondary);">Deposit</button>
+    </form>
+    {% else %}
+    <div style="margin-top: 15px; text-align: center; color: var(--secondary); font-weight: bold; font-size: 1rem;">
+      🎉 Goal Reached!
+    </div>
+    {% endif %}
+
+  </div>
+  {% else %}
+  <p class="empty-state">No savings goals planned yet.</p>
+  {% endfor %}
+</div>
+{% endblock %}

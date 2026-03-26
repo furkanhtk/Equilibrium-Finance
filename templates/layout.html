@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Equilibrium Finance</title>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;800&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <span class="topbar-title">Equilibrium Finance</span>
+  </header>
+
+  <div class="main-content">
+    {% block content %}{% endblock %}
+  </div>
+
+<nav class="bottom-nav" style="flex-wrap: nowrap; overflow-x: auto; gap: 5px;">
+  <a href="{{ url_for('dashboard') }}" class="nav-item {% if request.endpoint == 'dashboard' %}active{% endif %}" style="padding: 8px 12px; font-size: 0.8rem;">Dashboard</a>
+  <a href="{{ url_for('groups') }}" class="nav-item {% if request.endpoint == 'groups' or request.endpoint == 'group_detail' %}active{% endif %}" style="padding: 8px 12px; font-size: 0.8rem;">Groups</a>
+  <a href="{{ url_for('planner') }}" class="nav-item {% if request.endpoint == 'planner' %}active{% endif %}" style="padding: 8px 12px; font-size: 0.8rem;">Planner</a>
+  <a href="{{ url_for('categories') }}" class="nav-item {% if request.endpoint == 'categories' %}active{% endif %}" style="padding: 8px 12px; font-size: 0.8rem;">Categories</a>
+  <a href="{{ url_for('recurring') }}" class="nav-item {% if request.endpoint == 'recurring' %}active{% endif %}" style="padding: 8px 12px; font-size: 0.8rem;">Recurring</a>
+</nav>
+</body>
+</html>
